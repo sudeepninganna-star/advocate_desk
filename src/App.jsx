@@ -393,8 +393,7 @@ export default function App() {
 
   const handleBulkAddCnr = () => {
     const lines = bulkCnrText
-      .split(/[
-,;]+/)
+      .split(/[\n,;]+/)
       .map((s) => s.trim().toUpperCase())
       .filter(Boolean);
     if (!lines.length) return;
