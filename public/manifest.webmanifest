@@ -1,0 +1,11 @@
+{
+  "name":"AdvocateDesk",
+  "short_name":"AdvocateDesk",
+  "description":"AdvocateDesk legal practice companion",
+  "start_url":"/advocate_desk/",
+  "scope":"/advocate_desk/",
+  "display":"standalone",
+  "background_color":"#0f172a",
+  "theme_color":"#0288D1",
+  "icons":[{"src":"/advocate_desk/icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]
+}
