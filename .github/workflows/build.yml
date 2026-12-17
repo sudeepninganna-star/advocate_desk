@@ -1,8 +1,6 @@
 name: Android Build Debug APK
 
 on:
-  push:
-    branches: [ "main", "master" ]
   workflow_dispatch:
 
 jobs:
@@ -22,25 +20,14 @@ jobs:
         with:
           validate-wrappers: false
           gradle-version: '9.3.1'
-      - name: Accept Android SDK Licenses
-        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses 2>/dev/null || true
-      - name: Ensure Debug Keystore Exists
-        run: |
-          mkdir -p ~/.android
-          if [ ! -f ~/.android/debug.keystore ]; then
-            keytool -genkey -v -keystore ~/.android/debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
-          fi
-      - name: Prepare Gradle Wrapper
-        run: |
-          chmod +x gradlew || true
-          mkdir -p gradle/wrapper
-          if [ ! -f "gradle/wrapper/gradle-wrapper.jar" ]; then
-            gradle wrapper --gradle-version 9.3.1 || true
-            chmod +x gradlew || true
-          fi
       - name: Build Debug APK with Gradle
         run: |
-          if [ -f "./gradlew" ] && [ -f "gradle/wrapper/gradle-wrapper.jar" ]; then
+          if [ ! -f settings.gradle ] && [ ! -f settings.gradle.kts ]; then
+            echo "No Android Gradle project is present in this repository; APK build is not applicable to this web-only deployment."
+            exit 1
+          fi
+          if [ -f "./gradlew" ]; then
+            chmod +x ./gradlew
             ./gradlew assembleDebug --no-daemon --stacktrace -Djava.awt.headless=true
           else
             gradle assembleDebug --no-daemon --stacktrace -Djava.awt.headless=true
@@ -50,4 +37,4 @@ jobs:
         with:
           name: app-debug-apk
           path: '**/build/outputs/apk/**/*.apk'
-          if-no-files-found: warn
+          if-no-files-found: error
